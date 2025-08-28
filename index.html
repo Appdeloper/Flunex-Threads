@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Flunex Threads</title>
+  <style>
+    /* === General === */
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #121212;
+      color: #f0f0f0;
+      scroll-behavior: smooth;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      background: #1f1f1f;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.5rem 2rem;
+    }
+    .top-nav {
+      align-self: flex-start;
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+    }
+    .top-nav a { color: #ccc; margin-right: 1rem; }
+    .top-nav a:hover { color: #fff; }
+
+    .logo-section { text-align: center; margin-bottom: 0.3rem; }
+    .brand-name { font-size: 1.6rem; font-weight: bold; margin-bottom: 0.3rem; color: #fff; }
+    .logo-img { max-width: 150px; margin-top: 0.3rem; }
+    .contact-info { font-size: 0.9rem; color: #aaa; }
+    .contact-info a { color: #fff; text-decoration: none; }
+    .contact-info a:hover { text-decoration: underline; }
+
+    /* Cart icon */
+    .cart-icon {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      cursor: pointer;
+      color: #fff;
+    }
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: crimson;
+      color: #fff;
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-size: 12px;
+    }
+
+    /* Hero */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 90vh;
+      text-align: center;
+      background: url('https://via.placeholder.com/1600x900?text=Flunex+Threads') no-repeat center/cover;
+      color: #fff;
+      padding: 2rem;
+    }
+    .hero h1 { font-size: 3.5rem; margin-bottom: 1rem; text-transform: uppercase; }
+    .hero p { font-size: 1.25rem; margin-bottom: 1rem; }
+    .btn {
+      padding: 0.5rem 1rem;
+      background: crimson;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background 0.3s ease;
+    }
+    .btn:hover { background: #ff4c4c; }
+
+    /* Product Grid */
+    section { padding: 4rem 2rem; }
+    h2 { text-align: center; margin-bottom: 2rem; }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+      gap: 2rem;
+    }
+    .product-card {
+      background: #1e1e1e;
+      padding: 1rem;
+      border-radius: 8px;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+    .product-card:hover { transform: scale(1.03); }
+    .product-card img { width: 100%; border-radius: 8px; }
+    .product-card h3 { margin: 1rem 0 0.5rem; }
+
+    /* Cart Sidebar */
+    .cart-sidebar {
+      position: fixed;
+      top: 0;
+      right: -400px;
+      width: 350px;
+      height: 100vh;
+      background: #1a1a1a;
+      box-shadow: -2px 0 10px rgba(0,0,0,0.7);
+      transition: right 0.3s ease;
+      padding: 1rem;
+      z-index: 1001;
+      overflow-y: auto;
+    }
+    .cart-sidebar.open { right: 0; }
+    .cart-sidebar h2 { margin-top: 0; }
+    .cart-list { list-style: none; padding: 0; }
+    .cart-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #333;
+      padding-bottom: 0.5rem;
+    }
+    .cart-list button {
+      background: red;
+      color: #fff;
+      border: none;
+      padding: 2px 5px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .total-price { margin-top: 1rem; font-weight: bold; font-size: 1.2rem; }
+    .checkout-btn {
+      width: 100%;
+      padding: 0.75rem;
+      margin-top: 1rem;
+      background: #00c853;
+      border: none;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background 0.3s ease;
+    }
+    .checkout-btn:hover { background: #00e676; }
+    .close-cart {
+      position: absolute; top: 10px; right: 15px;
+      background: crimson;
+      border: none; color: #fff;
+      font-size: 18px; cursor: pointer;
+      border-radius: 50%; width: 30px; height: 30px;
+    }
+
+    /* Checkout Form */
+    #checkout-form input, #checkout-form textarea {
+      width: 100%;
+      margin: 0.5rem 0;
+      padding: 0.5rem;
+      border-radius: 4px;
+      border: 1px solid #555;
+      background: #222;
+      color: #fff;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      background: #1f1f1f;
+      color: #aaa;
+      font-size: 0.9rem;
+    }
+
+    /* Responsive */
+    @media screen and (max-width: 600px) {
+      .hero h1 { font-size: 2rem; }
+      .hero p { font-size: 1rem; }
+      .cart-sidebar { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-nav">
+      <a href="#hero" onclick="scrollToSection('hero')">Home</a> |
+      <a href="#shop" onclick="scrollToSection('shop')">Shop</a> |
+      <a href="#contact" onclick="scrollToSection('contact')">Contact</a>
+    </div>
+    <div class="logo-section">
+      <div class="brand-name">Flunex Threads</div>
+      <div class="contact-info">
+        📧 flunexthreads@gmail.com | 📸
+        <a href="https://instagram.com/FlunexThreads" target="_blank">FlunexThreads</a>
+      </div>
+      <img src="https://i.postimg.cc/BZN841xm/logoflunex.jpg" alt="Flunex Threads Logo" class="logo-img"/>
+    </div>
+    <div class="cart-icon">🛒 <span class="cart-count">0</span></div>
+  </header>
+
+  <section class="hero" id="hero">
+    <h1>Flunex Threads</h1>
+    <p>Premium clothing for your everyday style</p>
+    <button class="btn" onclick="scrollToSection('shop')">Shop Now</button>
+  </section>
+
+  <section id="shop">
+    <h2>Our Products</h2>
+    <div class="product-grid"></div>
+  </section>
+
+  <section id="contact">
+    <h2>Contact Us</h2>
+    <p>Email: flunexthreads@gmail.com</p>
+    <p>Instagram: <a href="https://instagram.com/FlunexThreads" target="_blank">FlunexThreads</a></p>
+  </section>
+
+  <footer>&copy; 2025 Flunex Threads | Designed by FOUNDER OF FLUNEX THREADS</footer>
+
+  <div class="cart-sidebar">
+    <button class="close-cart" onclick="closeCart()">✖</button>
+    <h2>Your Cart</h2>
+    <ul class="cart-list"></ul>
+    <div class="total-price">Total: ₹0</div>
+    <button class="checkout-btn">Checkout</button>
+    <div id="checkout-form-container"></div>
+  </div>
+
+  <script>
+    const shopItems = [
+      { name: "Cool Shirt", price: 899, img: "https://via.placeholder.com/300x400?text=Cool+Shirt" },
+      { name: "Fashioned Shirt", price: 1299, img: "https://via.placeholder.com/300x400?text=Fashioned+Shirt" },
+      { name: "Stylish Shirt", price: 1499, img: "https://via.placeholder.com/300x400?text=Stylish+Shirt" }
+    ];
+
+    const shopGrid = document.querySelector(".product-grid");
+    const cartList = document.querySelector(".cart-list");
+    const cartIcon = document.querySelector(".cart-icon");
+    const cartSidebar = document.querySelector(".cart-sidebar");
+    const cartCount = document.querySelector(".cart-count");
+    const totalPriceEl = document.querySelector(".total-price");
+    const checkoutBtn = document.querySelector(".checkout-btn");
+    const checkoutFormContainer = document.getElementById("checkout-form-container");
+
+    let cartItems = [];
+
+    function renderShop() {
+      shopGrid.innerHTML = "";
+      shopItems.forEach((item, index) => {
+        const product = document.createElement("div");
+        product.className = "product-card";
+        product.innerHTML = `
+          <img src="${item.img}" alt="${item.name}"/>
+          <h3>${item.name}</h3>
+          <p>₹${item.price}</p>
+          <button class="btn" onclick="addToCart(${index})">Add to Cart</button>
+        `;
+        shopGrid.appendChild(product);
+      });
+    }
+
+    function addToCart(index) {
+      cartItems.push(shopItems[index]);
+      renderCart();
+      updateCartCount();
+      updateTotalPrice();
+      openCart();
+    }
+
+    function removeFromCart(i) {
+      cartItems.splice(i, 1);
+      renderCart();
+      updateCartCount();
+      updateTotalPrice();
+    }
+
+    function renderCart() {
+      cartList.innerHTML = cartItems.map((item, i) => `
+        <li>${item.name} - ₹${item.price} 
+          <button onclick="removeFromCart(${i})">❌</button>
+        </li>
+      `).join("");
+    }
+
+    function updateCartCount() { cartCount.textContent = cartItems.length; }
+    function updateTotalPrice() {
+      totalPriceEl.textContent = "Total: ₹" + cartItems.reduce((acc, item) => acc + item.price, 0);
+    }
+
+    function openCart() { cartSidebar.classList.add("open"); }
+    function closeCart() { cartSidebar.classList.remove("open"); }
+
+    cartIcon.addEventListener("click", () => {
+      cartSidebar.classList.toggle("open");
+    });
+
+    checkoutBtn.addEventListener("click", () => {
+      if (cartItems.length === 0) return alert("Your cart is empty!");
+      showCheckoutForm();
+    });
+
+    function showCheckoutForm() {
+      checkoutFormContainer.innerHTML = `
+        <h3>Enter Delivery Details</h3>
+        <form id="checkout-form" action="https://formsubmit.co/flunexthreads@gmail.com" method="POST">
+          <input type="hidden" name="_subject" value="🛒 New Order - Flunex Threads">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_next" value="https://yourwebsite.com/thank-you.html">
+
+          <input type="text" name="Name" placeholder="Full Name" required />
+          <input type="text" name="Contact" placeholder="Contact Number" required />
+          <input type="email" name="Email" placeholder="Email" required />
+          <input type="text" name="Street" placeholder="Street Address" required />
+          <input type="text" name="City" placeholder="City" required />
+          <input type="text" name="State" placeholder="State/Province" required />
+          <input type="text" name="ZIP" placeholder="Postal/ZIP Code" required />
+          <input type="text" name="Country" placeholder="Country" required />
+
+          <textarea name="Order Details" id="order-details" style="display:none;"></textarea>
+          <input type="hidden" name="Total Price" id="order-total">
+
+          <button type="submit" class="btn">Place Order</button>
+        </form>
+
+        <div style="margin-top:1rem; padding:1rem; background:#222; border-radius:6px;">
+          <strong>Pay via UPI:</strong><br>
+          <span style="font-size:1.1rem;">9833167553@fam-upi</span><br><br>
+          Please complete the UPI payment and then submit your details above. We’ll confirm your order via email or phone.
+        </div>
+      `;
+
+      const form = document.getElementById("checkout-form");
+      form.addEventListener("submit", function () {
+        const orderDetails = cartItems.map(item => `${item.name} - ₹${item.price}`).join("\n");
+        document.getElementById("order-details").value = orderDetails;
+        document.getElementById("order-total").value = "₹" + cartItems.reduce((acc, item) => acc + item.price, 0);
+
+        // clear cart
+        cartItems = [];
+        renderCart();
+        updateCartCount();
+        updateTotalPrice();
+      });
+    }
+
+    function scrollToSection(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    }
+
+    renderShop();
+    renderCart();
+    updateCartCount();
+    updateTotalPrice();
+  </script>
+</body>
+</html>
